@@ -6,5 +6,6 @@ declare namespace NodeJS {
     DB_CONNECTION_TIMEOUT_SECS: string | undefined;
     SKIP_DB_MIGRATIONS: string | undefined;
     JWT_SECRET_KEY: string | undefined;
+    ALLOWED_ORIGINS: string | undefined;
   }
 }
