@@ -20,3 +20,4 @@
 
 # Local env config
 /.env
+!.env.example

@@ -1,4 +1,4 @@
-import { Request, Response } from "express-serve-static-core";
+import { Request, Response } from "express";
 
 export function getUserInfo(req: Request, res: Response) {
   res.send("getUserInfo");
