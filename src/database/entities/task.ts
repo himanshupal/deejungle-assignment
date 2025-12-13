@@ -21,7 +21,7 @@ export class Task extends BaseEntity {
   @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ length: 64 })
+  @Column()
   title: string;
 
   @Column({ nullable: true })

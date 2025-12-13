@@ -19,7 +19,7 @@ export class User extends BaseEntity {
   firstName: string;
 
   @Column({ name: "last_name", nullable: true })
-  lastName: string;
+  lastName?: string;
 
   @Column({ unique: true })
   email: string;

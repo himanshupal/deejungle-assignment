@@ -1,5 +1,5 @@
 import "dotenv/config";
-import express from "express";
+import express, { Request, Response } from "express";
 import { port } from "./config";
 import { initializeDatabaseAndExecutePendingMigrations } from "./database/client";
 import { routesV1 } from "./routes";
@@ -10,6 +10,11 @@ const app = express();
 app.use(express.json({ limit: "1MB" }));
 
 app.use("/v1", routesV1);
+
+// Health check endpoint
+app.use("/health", (_: Request, res: Response) => {
+  return res.send("OK");
+});
 
 app
   .listen(port, () => {

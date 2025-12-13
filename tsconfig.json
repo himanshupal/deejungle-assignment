@@ -23,7 +23,7 @@
     "experimentalDecorators": true,
     // Stricter Typechecking Options
     "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
+    // "exactOptionalPropertyTypes": true,
     "strictPropertyInitialization": false,
     // Style Options
     // "noImplicitReturns": true,
