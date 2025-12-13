@@ -13,7 +13,8 @@
       "esnext"
     ],
     "types": [
-      "node"
+      "node",
+      "jest"
     ],
     // Other Outputs
     "sourceMap": true,
@@ -39,5 +40,10 @@
     "isolatedModules": true,
     "noUncheckedSideEffectImports": true,
     "skipLibCheck": true,
-  }
+  },
+  "exclude": [
+    "dist",
+    "node_modules",
+    "jest.config.ts"
+  ]
 }

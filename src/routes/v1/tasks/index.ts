@@ -4,6 +4,7 @@ import { dbClient } from "../../../database/client";
 import { Task } from "../../../database/entities/task";
 import { getUserIdFromRequestHeader } from "../../../utils";
 import { taskCreationRequestPayload, type taskUpdateRequestPayload } from "./schema";
+import { logger } from "../../../logger";
 
 const taskRepository = dbClient.getRepository(Task);
 
@@ -29,7 +30,7 @@ export async function getTaskList(req: Request, res: Response) {
 
     return res.json(userTasks);
   } catch (err) {
-    console.error(`getTaskList:`, err);
+    logger.error(err, `getTaskList:`);
     return res.sendStatus(500);
   }
 }
@@ -48,7 +49,7 @@ export async function createTask(
 
     return res.json(removePrivateFields(newTask));
   } catch (err) {
-    console.error(`createTask:`, err);
+    logger.error(err, `createTask:`);
     return res.sendStatus(500);
   }
 }
@@ -60,7 +61,7 @@ export async function getTaskDetails(req: Request<{ id: string }>, res: Response
 
     return res.json(removePrivateFields(taskDetails));
   } catch (err) {
-    console.error(`getTaskDetails:`, err);
+    logger.error(err, `getTaskDetails:`);
     return res.sendStatus(500);
   }
 }
@@ -85,7 +86,7 @@ export async function updateTask(
 
     return res.sendStatus(200);
   } catch (err) {
-    console.error(`updateTask:`, err);
+    logger.error(err, `updateTask:`);
     return res.sendStatus(500);
   }
 }
@@ -104,7 +105,7 @@ export async function deleteTask(req: Request<{ id: string }>, res: Response) {
 
     return res.sendStatus(200);
   } catch (err) {
-    console.error(`deleteTask:`, err);
+    logger.error(err, `deleteTask:`);
     return res.sendStatus(500);
   }
 }

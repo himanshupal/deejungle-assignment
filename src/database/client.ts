@@ -2,6 +2,7 @@ import "dotenv/config";
 import { join } from "node:path";
 import { DataSource } from "typeorm";
 import { databaseConfig, skipDatabaseMigration } from "../config";
+import { logger } from "../logger";
 
 export const dbClient = new DataSource({
   type: "mysql",
@@ -20,8 +21,8 @@ export async function initializeDatabaseAndExecutePendingMigrations() {
     if (skipDatabaseMigration) return;
 
     const ranMigrations = await client.runMigrations({ transaction: "each" });
-    console.log(`Executed ${ranMigrations.length} pending migrations`);
+    logger.info(`Executed ${ranMigrations.length} pending migrations`);
   } catch (err) {
-    console.error("Failed to run migrations due to:", err);
+    logger.error(err, "Failed to run migrations");
   }
 }

@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { verify, type JwtPayload } from "jsonwebtoken";
 import type { User } from "../database/entities/user";
+import { logger } from "../logger";
 
 export function isAuthenticatedUser(req: Request, res: Response, next: NextFunction) {
   if (!req.headers.authorization) {
@@ -22,7 +23,7 @@ export function isAuthenticatedUser(req: Request, res: Response, next: NextFunct
 
     req.headers["x-user-id"] = token.id;
   } catch (err) {
-    console.error(`isAuthenticatedUser:`, tokenWithoutPrefix, err);
+    logger.error({ tokenWithoutPrefix, err }, "isAuthenticatedUser");
     return res.sendStatus(401);
   }
 

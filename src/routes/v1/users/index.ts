@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import * as z from "zod/mini";
 import { dbClient } from "../../../database/client";
 import { User } from "../../../database/entities/user";
+import { logger } from "../../../logger";
 import { getNewAuthTokenForUser, getUserIdFromRequestHeader, hashPassword, verifyPassword } from "../../../utils";
 import type { userLoginRequestDataSchema, userRegistrationRequestDataSchema } from "./schema";
 
@@ -24,7 +25,7 @@ export async function getUserInfo(req: Request, res: Response) {
 
     return res.json({ id: userId, ...existingUser });
   } catch (err) {
-    console.error(`getUserInfo:`, err);
+    logger.error(err, `getUserInfo:`);
     return res.sendStatus(500);
   }
 }
@@ -60,7 +61,7 @@ export async function loginUser(
 
     return res.setHeader("Authorization", authToken).sendStatus(200);
   } catch (err) {
-    console.error(`loginUser:`, err);
+    logger.error(err, `loginUser:`);
     return res.sendStatus(500);
   }
 }
@@ -97,7 +98,7 @@ export async function registerUser(
 
     return res.setHeader("Authorization", authToken).sendStatus(200);
   } catch (err) {
-    console.error(`registerUser:`, err);
+    logger.error(err, `registerUser:`);
     return res.sendStatus(500);
   }
 }

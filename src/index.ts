@@ -2,13 +2,18 @@ import "dotenv/config";
 import express, { Request, Response } from "express";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import pinoHTTP from "pino-http";
 import swagger from "swagger-ui-express";
 import { parse } from "yaml";
 import { defaultHeaders, port } from "./config";
 import { initializeDatabaseAndExecutePendingMigrations } from "./database/client";
+import { logger, loggerOptions } from "./logger";
 import { routesV1 } from "./routes";
 
 const app = express();
+
+// Request logger
+app.use(pinoHTTP(loggerOptions));
 
 // Middleware to parse json body
 app.use(express.json({ limit: "1MB" }));
@@ -37,9 +42,9 @@ app.use("/docs", swagger.serve, swagger.setup(parse(readFileSync(join(__dirname,
 
 app
   .listen(port, () => {
-    console.log(`Server up on port: ${port}`);
+    logger.info(`Server up on port: ${port}`);
     initializeDatabaseAndExecutePendingMigrations();
   })
   .on("error", (err) => {
-    console.error("Failed to start the server:", err);
+    logger.error(err, "Failed to start the server");
   });
