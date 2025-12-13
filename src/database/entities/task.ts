@@ -25,7 +25,7 @@ export class Task extends BaseEntity {
   title: string;
 
   @Column({ nullable: true })
-  description: string;
+  description?: string;
 
   @Column("enum", { enum: TaskStatus, default: TaskStatus.TODO })
   status: string;

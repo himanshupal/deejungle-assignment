@@ -2,14 +2,14 @@ import { Request, Response } from "express";
 import * as z from "zod/mini";
 import { dbClient } from "../../../database/client";
 import { User } from "../../../database/entities/user";
-import { getNewAuthTokenForUser, hashPassword, verifyPassword } from "../../../utils";
+import { getNewAuthTokenForUser, getUserIdFromRequestHeader, hashPassword, verifyPassword } from "../../../utils";
 import type { userLoginRequestDataSchema, userRegistrationRequestDataSchema } from "./schema";
 
 const userRepository = dbClient.getRepository(User);
 
 export async function getUserInfo(req: Request, res: Response) {
   try {
-    const userId = req.headers["x-user-id"] as string;
+    const userId = getUserIdFromRequestHeader(req);
 
     const existingUser = await userRepository.findOne({
       where: {
@@ -24,7 +24,7 @@ export async function getUserInfo(req: Request, res: Response) {
 
     return res.json({ id: userId, ...existingUser });
   } catch (err) {
-    console.error(`loginUser:`, err);
+    console.error(`getUserInfo:`, err);
     return res.sendStatus(500);
   }
 }

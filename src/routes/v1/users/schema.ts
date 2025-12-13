@@ -7,8 +7,6 @@ export const userRegistrationRequestDataSchema = z.strictObject({
   email: z.email(),
 });
 
-type x = z.infer<typeof userRegistrationRequestDataSchema>;
-
 export const userLoginRequestDataSchema = z.strictObject({
   password: z.string().check(z.minLength(7)),
   email: z.email(),
