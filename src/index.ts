@@ -1,5 +1,9 @@
 import "dotenv/config";
 import express, { Request, Response } from "express";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import swagger from "swagger-ui-express";
+import { parse } from "yaml";
 import { defaultHeaders, port } from "./config";
 import { initializeDatabaseAndExecutePendingMigrations } from "./database/client";
 import { routesV1 } from "./routes";
@@ -25,8 +29,11 @@ app.use("/v1", routesV1);
 
 // Health check endpoint
 app.use("/health", (_: Request, res: Response) => {
-  return res.send("OK");
+  return res.appendHeader("Content-Type", "text/plain").send("OK");
 });
+
+// API documentation UI Setup
+app.use("/docs", swagger.serve, swagger.setup(parse(readFileSync(join(__dirname, "..", "api.doc.yml"), "utf8"))));
 
 app
   .listen(port, () => {

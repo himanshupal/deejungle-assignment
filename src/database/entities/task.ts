@@ -28,7 +28,7 @@ export class Task extends BaseEntity {
   description?: string;
 
   @Column("enum", { enum: TaskStatus, default: TaskStatus.TODO })
-  status: string;
+  status: TaskStatus;
 
   @Column({ name: "due_date", type: "datetime", utc: true })
   dueDate: Date;

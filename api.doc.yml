@@ -1,0 +1,362 @@
+openapi: 3.1.0
+info:
+  version: v1
+  title: Task Management
+  summary: Manage tasks with easy to understand API
+  contact:
+    name: Himanshu Pal
+    email: mailtohimanshupal@gmail.com
+
+servers:
+  - url: "{scheme}://{host}:{port}"
+    description: Server URL
+    variables:
+      scheme:
+        default: http
+        enum:
+          - http
+          - https
+      host:
+        default: localhost
+      port:
+        default: 1234
+
+paths:
+  /health:
+    summary: Check if server is working
+    get:
+      tags:
+        - Health
+      responses:
+        200:
+          description: OK
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: OK
+  /v1/users:
+    get:
+      tags:
+        - User
+      security:
+        - JWTAuthorization: []
+      responses:
+        200:
+          description: User details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserDetails"
+        401:
+          description: Unauthorized
+        500:
+          description: Internal Server Error
+  /v1/users/login:
+    post:
+      tags:
+        - User
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserLoginData"
+      responses:
+        200:
+          description: Login successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+              description: JWT token
+        400:
+          description: Invalid data or bad password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+        404:
+          description: User not found
+        500:
+          description: Internal Server Error
+  /v1/users/register:
+    post:
+      tags:
+        - User
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserRegistrationData"
+      responses:
+        200:
+          description: Registration successful
+          headers:
+            Authorization:
+              schema:
+                type: string
+              description: JWT token
+        400:
+          description: Invalid data or email already registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+        500:
+          description: Internal Server Error
+  /v1/tasks:
+    get:
+      tags:
+        - Task
+      security:
+        - JWTAuthorization: []
+      responses:
+        200:
+          description: User tasks list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskList"
+        401:
+          description: Unauthorized
+        500:
+          description: Internal Server Error
+    post:
+      tags:
+        - Task
+      security:
+        - JWTAuthorization: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskCreateData"
+      responses:
+        200:
+          description: Task created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskDetails"
+        401:
+          description: Unauthorized
+        500:
+          description: Internal Server Error
+  /v1/tasks/{id}:
+    get:
+      tags:
+        - Task
+      security:
+        - JWTAuthorization: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: Task details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskDetails"
+        401:
+          description: Unauthorized
+        404:
+          description: Task not found
+        500:
+          description: Internal Server Error
+    put:
+      tags:
+        - Task
+      security:
+        - JWTAuthorization: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdateData"
+      responses:
+        200:
+          description: Task updated
+        401:
+          description: Unauthorized
+        404:
+          description: Task not found
+        500:
+          description: Internal Server Error
+    delete:
+      tags:
+        - Task
+      security:
+        - JWTAuthorization: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: string
+            format: uuid
+      responses:
+        200:
+          description: Task deleted
+        401:
+          description: Unauthorized
+        404:
+          description: Task not found
+        500:
+          description: Internal Server Error
+
+components:
+  schemas:
+    ErrorMessage:
+      oneOf:
+        - type: object
+          required:
+            - message
+          properties:
+            message:
+              type: string
+        - type: array
+          items:
+            type: object
+            additionalProperties: true
+            properties:
+              code: string
+              message: string
+              path:
+                type: array
+                items:
+                  type: string
+    UserDetails:
+      type: object
+      required:
+        - firstName
+      properties:
+        firstName:
+          type: string
+          maxLength: 100
+          description: First name
+        lastName:
+          type:
+            - string
+            - "undefined"
+          optional: true
+          maxLength: 100
+          description: Last name
+    UserLoginData:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          description: Email address
+        password:
+          type: string
+          minLength: 7
+          format: password
+          description: Strong password
+    UserRegistrationData:
+      allOf:
+        - $ref: "#/components/schemas/UserLoginData"
+        - $ref: "#/components/schemas/UserDetails"
+    TaskCreateData:
+      allOf:
+        - $ref: "#/components/schemas/_BaseTaskData"
+        - $ref: "#/components/schemas/_TaskDescription"
+        - type: object
+          required:
+            - title
+            - dueDate
+    TaskUpdateData:
+      allOf:
+        - $ref: "#/components/schemas/_BaseTaskData"
+        - $ref: "#/components/schemas/_TaskDescription"
+        - $ref: "#/components/schemas/_TaskStatus"
+    TaskDetails:
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/_TaskListItem"
+        - $ref: "#/components/schemas/_TaskDescription"
+        - type: object
+          required:
+            - updatedAt
+          properties:
+            updatedAt:
+              type: string
+              format: date-time
+              description: Task creation date
+    TaskList:
+      type: array
+      items:
+        $ref: "#/components/schemas/_TaskListItem"
+    _BaseTaskData:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 64
+          description: Summary of the task
+        dueDate:
+          type: string
+          format: date-time
+          optional: true
+          description: Detailed description of task
+    _TaskDescription:
+      type: object
+      properties:
+        description:
+          type:
+            - string
+            - "undefined"
+          optional: true
+          description: Detailed description of task
+    _TaskStatus:
+      type: object
+      properties:
+        status:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 2
+          description: 0 - Todo, 1 - In Progress, 2 - Done
+    _TaskListItem:
+      allOf:
+        - $ref: "#/components/schemas/_BaseTaskData"
+        - $ref: "#/components/schemas/_TaskStatus"
+        - type: object
+          required:
+            - id
+            - title
+            - status
+            - dueDate
+            - createdAt
+          properties:
+            id:
+              type: string
+              format: uuid
+              description: Unique identifier of the task
+            createdAt:
+              type: string
+              format: date-time
+              description: Task creation date
+  securitySchemes:
+    JWTAuthorization:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

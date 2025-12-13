@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { join } from "node:path";
 import { DataSource } from "typeorm";
 import { databaseConfig, skipDatabaseMigration } from "../config";
 
@@ -7,8 +8,8 @@ export const dbClient = new DataSource({
   url: databaseConfig.connectionURL,
   poolSize: databaseConfig.poolSize,
   connectTimeout: databaseConfig.connectionTimeoutMS,
-  migrations: [`${__dirname}/migrations/*.{js,ts}`],
-  entities: [`${__dirname}/entities/*.{js,ts}`],
+  migrations: [join(__dirname, "migrations", "*.{js,ts}")],
+  entities: [join(__dirname, "entities", "*.{js,ts}")],
   migrationsTransactionMode: "each",
   synchronize: false,
 });

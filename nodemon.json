@@ -1,6 +1,6 @@
 {
   "verbose": false,
-  "ext": "ts,js,json",
+  "ext": "ts,js,json,yml",
   "watch": [
     "src/**/*"
   ],

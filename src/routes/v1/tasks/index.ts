@@ -18,6 +18,7 @@ export async function getTaskList(req: Request, res: Response) {
       select: {
         id: true,
         title: true,
+        status: true,
         dueDate: true,
         createdAt: true,
       },
@@ -54,15 +55,7 @@ export async function createTask(
 
 export async function getTaskDetails(req: Request<{ id: string }>, res: Response) {
   try {
-    const taskDetails = await taskRepository.findOne({
-      where: {
-        id: req.params.id,
-        owner: {
-          id: getUserIdFromRequestHeader(req),
-        },
-      },
-    });
-
+    const taskDetails = await getExistingTask(req.params.id, req, false);
     if (!taskDetails) return res.sendStatus(404);
 
     return res.json(removePrivateFields(taskDetails));
@@ -77,6 +70,9 @@ export async function updateTask(
   res: Response
 ) {
   try {
+    const taskExists = await getExistingTask(req.params.id, req);
+    if (!taskExists) return res.sendStatus(404);
+
     await taskRepository.update(
       {
         id: req.params.id,
@@ -96,6 +92,9 @@ export async function updateTask(
 
 export async function deleteTask(req: Request<{ id: string }>, res: Response) {
   try {
+    const taskExists = await getExistingTask(req.params.id, req);
+    if (!taskExists) return res.sendStatus(404);
+
     await taskRepository.softDelete({
       id: req.params.id,
       owner: {
@@ -108,6 +107,24 @@ export async function deleteTask(req: Request<{ id: string }>, res: Response) {
     console.error(`deleteTask:`, err);
     return res.sendStatus(500);
   }
+}
+
+async function getExistingTask(
+  id: Task["id"],
+  req: Parameters<typeof getUserIdFromRequestHeader>[0],
+  existenceCheck = true
+) {
+  const select = existenceCheck ? { id: true } : undefined;
+
+  return await taskRepository.findOne({
+    where: {
+      id,
+      owner: {
+        id: getUserIdFromRequestHeader(req),
+      },
+    },
+    select,
+  });
 }
 
 function removePrivateFields(task: Task): Partial<Task> {

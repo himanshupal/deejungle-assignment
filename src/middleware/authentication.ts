@@ -4,7 +4,7 @@ import type { User } from "../database/entities/user";
 
 export function isAuthenticatedUser(req: Request, res: Response, next: NextFunction) {
   if (!req.headers.authorization) {
-    return res.status(401);
+    return res.sendStatus(401);
   }
 
   const splitToken = req.headers.authorization.split(" ");

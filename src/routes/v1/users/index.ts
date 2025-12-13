@@ -45,14 +45,12 @@ export async function loginUser(
       },
     });
 
-    if (!existingUser) {
-      return res.status(404).json({ message: "User not found!" });
-    }
+    if (!existingUser) return res.sendStatus(404);
 
     const isPasswordValid = await verifyPassword(req.body.password, existingUser.password);
 
     if (!isPasswordValid) {
-      return res.status(401).json({ message: "Invalid password!" });
+      return res.status(400).json({ message: "Invalid password!" });
     }
 
     const authToken = getNewAuthTokenForUser({
