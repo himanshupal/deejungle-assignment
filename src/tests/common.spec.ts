@@ -1,10 +1,10 @@
 import request from "supertest";
 import { app } from "..";
-import { dbClient } from "../database/client";
+import { dbClient, initializeDatabaseAndExecutePendingMigrations } from "../database/client";
 
 describe("Basic API checks", () => {
   beforeAll(async () => {
-    await dbClient.initialize();
+    await initializeDatabaseAndExecutePendingMigrations();
   });
 
   afterAll(async () => {

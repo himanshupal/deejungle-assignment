@@ -2,7 +2,7 @@ import { faker } from "@faker-js/faker";
 import { randomUUID } from "node:crypto";
 import request from "supertest";
 import { app } from "..";
-import { dbClient } from "../database/client";
+import { dbClient, initializeDatabaseAndExecutePendingMigrations } from "../database/client";
 import { TaskStatus, type Task } from "../database/entities/task";
 
 describe("Task tests", () => {
@@ -31,7 +31,7 @@ describe("Task tests", () => {
   };
 
   beforeAll(async () => {
-    await dbClient.initialize();
+    await initializeDatabaseAndExecutePendingMigrations();
 
     const response = await request(app).post("/v1/users/register").send({
       email: faker.internet.email(),

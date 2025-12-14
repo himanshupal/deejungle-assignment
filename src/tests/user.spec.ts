@@ -2,7 +2,7 @@ import { faker } from "@faker-js/faker";
 import { verify, type JwtPayload } from "jsonwebtoken";
 import request from "supertest";
 import { app } from "..";
-import { dbClient } from "../database/client";
+import { dbClient, initializeDatabaseAndExecutePendingMigrations } from "../database/client";
 import type { User } from "../database/entities/user";
 
 describe("User tests", () => {
@@ -26,7 +26,7 @@ describe("User tests", () => {
   };
 
   beforeAll(async () => {
-    await dbClient.initialize();
+    await initializeDatabaseAndExecutePendingMigrations();
   });
 
   afterAll(async () => {
