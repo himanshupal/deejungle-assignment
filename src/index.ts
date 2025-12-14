@@ -10,10 +10,7 @@ import { initializeDatabaseAndExecutePendingMigrations } from "./database/client
 import { logger, loggerOptions } from "./logger";
 import { routesV1 } from "./routes";
 
-const app = express();
-
-// Request logger
-app.use(pinoHTTP(loggerOptions));
+export const app = express();
 
 // Middleware to parse json body
 app.use(express.json({ limit: "1MB" }));
@@ -40,11 +37,17 @@ app.use("/health", (_: Request, res: Response) => {
 // API documentation UI Setup
 app.use("/docs", swagger.serve, swagger.setup(parse(readFileSync(join(__dirname, "..", "api.doc.yml"), "utf8"))));
 
-app
-  .listen(port, () => {
-    logger.info(`Server up on port: ${port}`);
-    initializeDatabaseAndExecutePendingMigrations();
-  })
-  .on("error", (err) => {
-    logger.error(err, "Failed to start the server");
-  });
+// Do not execute this when file is being imported somewhere, like in tests
+if (require.main === module) {
+  // Request logger
+  app.use(pinoHTTP(loggerOptions));
+
+  app
+    .listen(port, () => {
+      logger.info(`Server up on port: ${port}`);
+      initializeDatabaseAndExecutePendingMigrations();
+    })
+    .on("error", (err) => {
+      logger.error(err, "Failed to start the server");
+    });
+}

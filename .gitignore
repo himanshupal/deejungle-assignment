@@ -21,3 +21,6 @@
 # Local env config
 /.env
 !.env.example
+
+# Test coverage reports
+/coverage

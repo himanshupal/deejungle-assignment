@@ -14,12 +14,16 @@ export function isAuthenticatedUser(req: Request, res: Response, next: NextFunct
   const tokenWithoutPrefix = splitToken.at(1);
 
   if (tokenPrefix !== "Bearer" || !tokenWithoutPrefix) {
-    return res.sendStatus(401);
+    return res.status(401).json({ message: "Invalid auth header!" });
   }
 
   try {
     const token = verify(tokenWithoutPrefix, process.env.JWT_SECRET_KEY!) as JwtPayload &
       Pick<User, "id" | "firstName">;
+
+    if (token.exp && token.exp < Math.floor(Date.now() / 1000)) {
+      return res.status(401).json({ message: "Session expired!" });
+    }
 
     req.headers["x-user-id"] = token.id;
   } catch (err) {

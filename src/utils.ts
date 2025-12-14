@@ -1,11 +1,11 @@
-import { argon2id, hash, verify } from "argon2";
+import { hash, verify } from "argon2";
 import type { Request } from "express";
 import { sign } from "jsonwebtoken";
 import type { User } from "./database/entities/user";
 
 export async function hashPassword(plaintext: string): Promise<string> {
   try {
-    return await hash(plaintext, { type: argon2id });
+    return await hash(plaintext);
   } catch (err) {
     throw new Error(`Password hashing failed: ${err}`);
   }
@@ -28,7 +28,7 @@ export function getNewAuthTokenForUser(payload: Pick<User, "id" | "firstName">):
 }
 
 /**
- * Must only be used on authenticated requests which have `x-user-id` set manually
+ * Must only be used on authenticated requests
  */
 export function getUserIdFromRequestHeader(req: Request<unknown, unknown, unknown>): string {
   return req.headers["x-user-id"] as string;

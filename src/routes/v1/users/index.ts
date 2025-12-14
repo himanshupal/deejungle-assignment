@@ -17,13 +17,17 @@ export async function getUserInfo(req: Request, res: Response) {
         id: userId,
       },
       select: {
+        email: true,
         firstName: true,
         lastName: true,
         createdAt: true,
+        updatedAt: true,
       },
     });
 
-    return res.json({ id: userId, ...existingUser });
+    if (!existingUser) return res.status(404).json({ message: "User not found!" });
+
+    return res.json({ ...existingUser, id: userId });
   } catch (err) {
     logger.error(err, `getUserInfo:`);
     return res.sendStatus(500);
@@ -46,7 +50,7 @@ export async function loginUser(
       },
     });
 
-    if (!existingUser) return res.sendStatus(404);
+    if (!existingUser) return res.status(404).json({ message: "User not found!" });
 
     const isPasswordValid = await verifyPassword(req.body.password, existingUser.password);
 
