@@ -2,31 +2,31 @@ import { faker } from "@faker-js/faker";
 import { verify, type JwtPayload } from "jsonwebtoken";
 import request from "supertest";
 import { app } from "..";
-import { dbClient, initializeDatabaseAndExecutePendingMigrations } from "../database/client";
+import { dbClient } from "../database/client";
 import type { User } from "../database/entities/user";
 
 describe("User tests", () => {
-  const getUserLoginData = () => ({
+  const getMockUserLoginData = (): Record<string, string> => ({
     email: faker.internet.email(),
     password: faker.internet.password(),
   });
 
-  const getUserRegistrationData = (): Record<string, string> => ({
-    ...getUserLoginData(),
+  const getMockUserRegistrationData = (): Record<string, string> => ({
+    ...getMockUserLoginData(),
     firstName: faker.person.firstName(),
     lastName: faker.person.lastName(),
   });
 
-  const registerUser = (data: object) => {
+  const registerMockUser = (data: object) => {
     return request(app).post("/v1/users/register").send(data);
   };
 
-  const loginUser = (data: object) => {
+  const loginMockUser = (data: object) => {
     return request(app).post("/v1/users/login").send(data);
   };
 
   beforeAll(async () => {
-    await initializeDatabaseAndExecutePendingMigrations();
+    await dbClient.initialize();
   });
 
   afterAll(async () => {
@@ -34,8 +34,8 @@ describe("User tests", () => {
   });
 
   it("Registration: Incomplete data", async () => {
-    const response = await registerUser({
-      ...getUserRegistrationData(),
+    const response = await registerMockUser({
+      ...getMockUserRegistrationData(),
       firstName: undefined,
     });
 
@@ -44,8 +44,8 @@ describe("User tests", () => {
   });
 
   it("Registration: Short password", async () => {
-    const response = await registerUser({
-      ...getUserRegistrationData(),
+    const response = await registerMockUser({
+      ...getMockUserRegistrationData(),
       password: "12345",
     });
 
@@ -55,27 +55,27 @@ describe("User tests", () => {
   });
 
   it("Registration: Valid data", async () => {
-    const response = await registerUser(getUserRegistrationData());
+    const response = await registerMockUser(getMockUserRegistrationData());
 
     expect(response.statusCode).toBe(200);
     expect(response.text).toBe("OK");
   });
 
   it("Registration: Already registered email", async () => {
-    const userCreds = getUserRegistrationData();
+    const userCreds = getMockUserRegistrationData();
 
     // Register user
-    await registerUser(userCreds);
+    await registerMockUser(userCreds);
 
     // Try to register using same credentials
-    const response = await registerUser(userCreds);
+    const response = await registerMockUser(userCreds);
     expect(response.statusCode).toBe(400);
     expect(response.body).toMatchObject({ message: "Already registered, please login!" });
   });
 
   it("Login: Incomplete data", async () => {
-    const response = await loginUser({
-      ...getUserLoginData(),
+    const response = await loginMockUser({
+      ...getMockUserLoginData(),
       password: undefined,
     });
 
@@ -84,16 +84,16 @@ describe("User tests", () => {
   });
 
   it("Login: Not registered email", async () => {
-    const userCreds = getUserRegistrationData();
+    const userCreds = getMockUserRegistrationData();
 
     // Register user
-    await registerUser(userCreds);
+    await registerMockUser(userCreds);
 
     // Login endpoint doesn't accept additional keys so delete them
     delete userCreds.firstName;
     delete userCreds.lastName;
 
-    const response = await loginUser({
+    const response = await loginMockUser({
       ...userCreds,
       email: faker.internet.email(),
     });
@@ -103,16 +103,16 @@ describe("User tests", () => {
   });
 
   it("Login: Invalid password", async () => {
-    const userCreds = getUserRegistrationData();
+    const userCreds = getMockUserRegistrationData();
 
     // Register user
-    await registerUser(userCreds);
+    await registerMockUser(userCreds);
 
     // Login endpoint doesn't accept additional keys so delete it
     delete userCreds.firstName;
     delete userCreds.lastName;
 
-    const response = await loginUser({
+    const response = await loginMockUser({
       ...userCreds,
       password: faker.internet.password(),
     });
@@ -127,10 +127,10 @@ describe("User tests", () => {
   });
 
   it("Profile information: Post registration", async () => {
-    const userData = getUserRegistrationData();
+    const userData = getMockUserRegistrationData();
 
     // Register user
-    const registrationResponse = await registerUser(userData);
+    const registrationResponse = await registerMockUser(userData);
 
     const authHeader = registrationResponse.headers["authorization"]!;
 
@@ -158,12 +158,12 @@ describe("User tests", () => {
   });
 
   it("Profile information: Post login", async () => {
-    const userData = getUserRegistrationData();
+    const userData = getMockUserRegistrationData();
 
     // Register user
-    await registerUser(userData);
+    await registerMockUser(userData);
 
-    const loginResponse = await loginUser({
+    const loginResponse = await loginMockUser({
       email: userData.email,
       password: userData.password,
     });

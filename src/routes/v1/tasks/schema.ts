@@ -3,7 +3,9 @@ import * as z from "zod/mini";
 export const taskCreationRequestPayload = z.strictObject({
   title: z.string().check(z.maxLength(64)),
   description: z.optional(z.string()),
-  dueDate: z.iso.datetime(),
+  dueDate: z.iso
+    .datetime()
+    .check(z.refine((date) => new Date(date) > new Date(), { error: "Due date must be in future" })),
 });
 
 export const taskUpdateRequestPayload = z

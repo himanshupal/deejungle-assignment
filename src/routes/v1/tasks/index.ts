@@ -57,7 +57,7 @@ export async function createTask(
 export async function getTaskDetails(req: Request<{ id: string }>, res: Response) {
   try {
     const taskDetails = await getExistingTask(req.params.id, req, false);
-    if (!taskDetails) return res.sendStatus(404);
+    if (!taskDetails) return res.status(404).json({ message: "Task not found!" });
 
     return res.json(removePrivateFields(taskDetails));
   } catch (err) {
@@ -72,7 +72,7 @@ export async function updateTask(
 ) {
   try {
     const taskExists = await getExistingTask(req.params.id, req);
-    if (!taskExists) return res.sendStatus(404);
+    if (!taskExists) return res.status(404).json({ message: "Task not found!" });
 
     await taskRepository.update(
       {
@@ -94,7 +94,7 @@ export async function updateTask(
 export async function deleteTask(req: Request<{ id: string }>, res: Response) {
   try {
     const taskExists = await getExistingTask(req.params.id, req);
-    if (!taskExists) return res.sendStatus(404);
+    if (!taskExists) return res.status(404).json({ message: "Task not found!" });
 
     await taskRepository.softDelete({
       id: req.params.id,
