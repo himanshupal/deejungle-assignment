@@ -6,7 +6,7 @@ import pinoHTTP from "pino-http";
 import swagger from "swagger-ui-express";
 import { parse } from "yaml";
 import { defaultHeaders, port } from "./config";
-import { initializeDatabaseAndExecutePendingMigrations } from "./database/client";
+import { dbClient, initializeDatabaseAndExecutePendingMigrations } from "./database/client";
 import { logger, loggerOptions } from "./logger";
 import { routesV1 } from "./routes";
 
@@ -31,7 +31,15 @@ app.use("/v1", routesV1);
 
 // Health check endpoint
 app.use("/health", (_: Request, res: Response) => {
-  return res.appendHeader("Content-Type", "text/plain").send("OK");
+  const start = process.hrtime.bigint();
+
+  return res.json({
+    message: "OK",
+    timestamp: Date.now(),
+    uptime: process.uptime(),
+    databaseReady: dbClient.isInitialized,
+    responseTime: `${(process.hrtime.bigint() - start).toString()}ns`,
+  });
 });
 
 // API documentation UI Setup
@@ -42,7 +50,7 @@ if (require.main === module) {
   // Request logger
   app.use(pinoHTTP(loggerOptions));
 
-  app
+  const server = app
     .listen(port, () => {
       logger.info(`Server up on port: ${port}`);
       initializeDatabaseAndExecutePendingMigrations();
@@ -50,4 +58,11 @@ if (require.main === module) {
     .on("error", (err) => {
       logger.error(err, "Failed to start the server");
     });
+
+  process.on("SIGTERM", () => {
+    logger.debug("SIGTERM signal received: closing HTTP server");
+    server.close(() => {
+      logger.info(new Date(), "Server shutdown!");
+    });
+  });
 }

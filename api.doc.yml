@@ -31,10 +31,25 @@ paths:
         200:
           description: OK
           content:
-            text/plain:
+            application/json:
               schema:
-                type: string
-                example: OK
+                type: object
+                properties:
+                  message:
+                    type: string
+                  timestamp:
+                    type: number
+                    description: Server timestamp in milliseconds
+                  uptime:
+                    type: number
+                    format: float
+                    description: Server uptime in seconds
+                  databaseReady:
+                    type: boolean
+                    description: Database is ready
+                  responseTime:
+                    type: string
+                    description: Time taken to send the HTTP response (in nanoseconds)
   /v1/users:
     get:
       tags:
