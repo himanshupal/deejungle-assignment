@@ -1,9 +1,8 @@
 import { faker } from "@faker-js/faker";
-import { verify, type JwtPayload } from "jsonwebtoken";
 import request from "supertest";
 import { app } from "..";
 import { dbClient, initializeDatabaseAndExecutePendingMigrations } from "../database/client";
-import type { User } from "../database/entities/user";
+import { verifyAuthTokenFromHeader } from "../utils";
 
 describe("User tests", () => {
   const getMockUserLoginData = (): Record<string, string> => ({
@@ -140,8 +139,7 @@ describe("User tests", () => {
       .set("Authorization", authHeader)
       .send();
 
-    const token = verify(authHeader.split(" ")[1]!, process.env.JWT_SECRET_KEY!) as JwtPayload &
-      Pick<User, "id" | "firstName">;
+    const token = verifyAuthTokenFromHeader(authHeader.split(" ")[1]!);
 
     expect(response.statusCode).toBe(200);
 
@@ -176,8 +174,7 @@ describe("User tests", () => {
       .set("Authorization", authHeader)
       .send();
 
-    const token = verify(authHeader.split(" ")[1]!, process.env.JWT_SECRET_KEY!) as JwtPayload &
-      Pick<User, "id" | "firstName">;
+    const token = verifyAuthTokenFromHeader(authHeader.split(" ")[1]!);
 
     expect(response.statusCode).toBe(200);
 

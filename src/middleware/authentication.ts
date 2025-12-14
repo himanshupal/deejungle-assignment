@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
-import { verify, type JwtPayload } from "jsonwebtoken";
-import type { User } from "../database/entities/user";
 import { logger } from "../logger";
+import { verifyAuthTokenFromHeader } from "../utils";
 
 export function isAuthenticatedUser(req: Request, res: Response, next: NextFunction) {
   if (!req.headers.authorization) {
@@ -18,13 +17,8 @@ export function isAuthenticatedUser(req: Request, res: Response, next: NextFunct
   }
 
   try {
-    const token = verify(tokenWithoutPrefix, process.env.JWT_SECRET_KEY!) as JwtPayload &
-      Pick<User, "id" | "firstName">;
-
-    if (token.exp && token.exp < Math.floor(Date.now() / 1000)) {
-      return res.status(401).json({ message: "Session expired!" });
-    }
-
+    const token = verifyAuthTokenFromHeader(tokenWithoutPrefix);
+    if (token.expired) return res.status(401).json({ message: "Session expired!" });
     req.headers["x-user-id"] = token.id;
   } catch (err) {
     logger.error({ tokenWithoutPrefix, err }, "isAuthenticatedUser");

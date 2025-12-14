@@ -1,7 +1,6 @@
 import "dotenv/config";
-import { verify, type JwtPayload } from "jsonwebtoken";
 import { randomUUID } from "node:crypto";
-import { getNewAuthTokenForUser, hashPassword, verifyPassword } from "../utils";
+import { getNewAuthTokenForUser, hashPassword, verifyAuthTokenFromHeader, verifyPassword } from "../utils";
 
 describe("Utils", () => {
   let plaintextPassword: string;
@@ -24,7 +23,7 @@ describe("Utils", () => {
     const firstName = "John";
 
     const token = getNewAuthTokenForUser({ id: plaintextPassword, firstName });
-    const decoded = verify(token.split(" ")[1]!, process.env.JWT_SECRET_KEY!) as JwtPayload;
+    const decoded = verifyAuthTokenFromHeader(token.split(" ")[1]!);
 
     expect("firstName" in decoded).toBe(true);
     expect("id" in decoded).toBe(true);
@@ -37,7 +36,7 @@ describe("Utils", () => {
     const firstName = "John";
 
     const token = getNewAuthTokenForUser({ id: plaintextPassword, firstName });
-    const decoded = verify(token.split(" ")[1]!, process.env.JWT_SECRET_KEY!) as JwtPayload;
+    const decoded = verifyAuthTokenFromHeader(token.split(" ")[1]!);
     expect(decoded.exp! > Math.floor(Date.now() / 1000)).toBe(true);
 
     jest.useFakeTimers();

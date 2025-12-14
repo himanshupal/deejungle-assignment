@@ -1,6 +1,6 @@
 import { hash, verify } from "argon2";
 import type { Request } from "express";
-import { sign } from "jsonwebtoken";
+import { sign, verify as verifyJWTToken, type JwtPayload } from "jsonwebtoken";
 import type { User } from "./database/entities/user";
 
 export async function hashPassword(plaintext: string): Promise<string> {
@@ -25,6 +25,16 @@ export function getNewAuthTokenForUser(payload: Pick<User, "id" | "firstName">):
   });
 
   return `Bearer ${token}`;
+}
+
+export function verifyAuthTokenFromHeader(token: string) {
+  const decodedToken = verifyJWTToken(token, process.env.JWT_SECRET_KEY!);
+
+  if (typeof decodedToken === "string") throw new Error("Invalid auth token!");
+  if (!decodedToken.exp) throw new Error("Invalid auth token!");
+
+  return { ...decodedToken, expired: decodedToken.exp < Math.floor(Date.now() / 1000) } as JwtPayload &
+    Pick<User, "id" | "firstName"> & { expired: boolean };
 }
 
 /**
