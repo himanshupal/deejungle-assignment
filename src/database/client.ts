@@ -11,6 +11,7 @@ export const dbClient = new DataSource({
   connectTimeout: databaseConfig.connectionTimeoutMS,
   migrations: [join(__dirname, "migrations", "*.{js,ts}")],
   entities: [join(__dirname, "entities", "*.{js,ts}")],
+  dropSchema: process.env.NODE_ENV === "test",
   migrationsTransactionMode: "each",
   synchronize: false,
 });

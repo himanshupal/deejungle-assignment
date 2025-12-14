@@ -1,0 +1,48 @@
+services:
+  mysql:
+    image: mysql:latest
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-jungle}
+      MYSQL_USER: ${MYSQL_USER:-jungle}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-jungle}
+    volumes:
+      - jungle_data:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - jungle
+    ports:
+      - "3306:3306"
+  app:
+    build:
+      context: .
+      target: runner
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      - PORT=80
+      - DB_CONNECTION_URL=${DB_CONNECTION_URL:-mysql://${MYSQL_USER:-jungle}:${MYSQL_PASSWORD:-jungle}@mysql:3306/${MYSQL_DATABASE:-jungle}}
+      - DB_POOL_SIZE=${DB_POOL_SIZE}
+      - DB_CONNECTION_TIMEOUT_SECS=${DB_CONNECTION_TIMEOUT_SECS}
+      - SKIP_DB_MIGRATIONS=${SKIP_DB_MIGRATIONS}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-change_me}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS}
+      - LOG_LEVEL=${LOG_LEVEL}
+    networks:
+      - jungle
+    ports:
+      - "${PORT:-80}:80"
+
+volumes:
+  jungle_data:
+
+
+networks:
+  jungle:

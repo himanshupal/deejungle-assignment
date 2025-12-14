@@ -51,7 +51,7 @@ if (require.main === module) {
   app.use(pinoHTTP(loggerOptions));
 
   const server = app
-    .listen(port, () => {
+    .listen(port, "0.0.0.0", () => {
       logger.info(`Server up on port: ${port}`);
       initializeDatabaseAndExecutePendingMigrations();
     })

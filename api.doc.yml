@@ -19,7 +19,7 @@ servers:
       host:
         default: localhost
       port:
-        default: 1234
+        default: 80
 
 paths:
   /health:
